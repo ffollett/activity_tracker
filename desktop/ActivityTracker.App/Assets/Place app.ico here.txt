@@ -1,0 +1,2 @@
+Drop app.ico here (Windows icon, ideally 16/32/48/256).
+The next build and publish.ps1 will use it for the .exe, window, and tray.

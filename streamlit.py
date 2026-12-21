@@ -2,6 +2,7 @@ import sqlite3
 import streamlit as st
 import numpy as np
 from datetime import datetime, date, time
+import pandas as pd
 
 #Constants
 sql_types = ['INTEGER', 'REAL', 'TEXT', 'BLOB']
@@ -16,17 +17,95 @@ def view_all(limit=100):
 	data = c.fetchall()
 	return data
 
+def view_all_with_duration(limit=100):
+	c.execute('''
+	SELECT 
+		title, 
+		start, 
+		window_class,
+		pid,
+		exe_name,
+		(SELECT start FROM windowtracking w2 
+		 WHERE w2.start > w1.start 
+		 ORDER BY start ASC LIMIT 1) as end_time
+	FROM windowtracking w1 
+	ORDER BY start DESC 
+	LIMIT ?
+	''', (limit,))
+	data = c.fetchall()
+	
+	# Calculate duration for each entry
+	formatted_data = []
+	for row in data:
+		title, start, window_class, pid, exe_name, end_time = row
+		start_dt = datetime.fromisoformat(start)
+		
+		if end_time:
+			end_dt = datetime.fromisoformat(end_time)
+		else:
+			end_dt = datetime.now()
+		
+		duration = (end_dt - start_dt).total_seconds()
+		duration_str = f"{int(duration // 3600)}h {int((duration % 3600) // 60)}m {int(duration % 60)}s"
+		
+		formatted_data.append({
+			'Title': title,
+			'Start': start,
+			'Class': window_class,
+			'PID': pid,
+			'Executable': exe_name,
+			'Duration': duration_str
+		})
+	
+	return formatted_data
+
 def view_all_titles():
 	c.execute('SELECT DISTINCT title FROM windowtracking')
 	data = c.fetchall()
 	return data
 
-def view_today():
-    #get date as string in format yyyy-mm-dd
+def view_today_with_duration():
     today = datetime.today().strftime('%Y-%m-%d')
-    c.execute(f'SELECT * FROM windowtracking WHERE date(start)="{today}"')
+    c.execute(f'''
+    SELECT 
+        title, 
+        start, 
+        window_class,
+        pid,
+        exe_name,
+        (SELECT start FROM windowtracking w2 
+         WHERE w2.start > w1.start 
+         ORDER BY start ASC LIMIT 1) as end_time
+    FROM windowtracking w1 
+    WHERE date(start)="{today}"
+    ORDER BY start DESC
+    ''')
     data = c.fetchall()
-    return data
+    
+    # Calculate duration for each entry
+    formatted_data = []
+    for row in data:
+        title, start, window_class, pid, exe_name, end_time = row
+        start_dt = datetime.fromisoformat(start)
+        
+        if end_time:
+            end_dt = datetime.fromisoformat(end_time)
+        else:
+            end_dt = datetime.now()
+        
+        duration = (end_dt - start_dt).total_seconds()
+        duration_str = f"{int(duration // 3600)}h {int((duration % 3600) // 60)}m {int(duration % 60)}s"
+        
+        formatted_data.append({
+            'Title': title,
+            'Start': start,
+            'Class': window_class,
+            'PID': pid,
+            'Executable': exe_name,
+            'Duration': duration_str
+        })
+    
+    return formatted_data
 
 #search
 def get_blog_by_title(title):
@@ -64,15 +143,23 @@ if st.sidebar.button("Purge db"):
 if choice == 'Home':
     st.subheader("Home")
     limit = st.number_input("Limit results", min_value=1, max_value=10000, value=100)
-    result = view_all(limit)
-        
-    st.dataframe(result)
+    result = view_all_with_duration(limit)
+    
+    if result:
+        df = pd.DataFrame(result)
+        st.dataframe(df, use_container_width=True)
+    else:
+        st.info("No data yet")
     
 elif choice == 'Today':
-    st.subheader("Today's Acitvity")
-    result = view_today()
+    st.subheader("Today's Activity")
+    result = view_today_with_duration()
     
-    st.dataframe(result)
+    if result:
+        df = pd.DataFrame(result)
+        st.dataframe(df, use_container_width=True)
+    else:
+        st.info("No data for today yet")
 
 elif choice == 'Add Record':
     st.subheader("Add a new record")

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ActivityTracker.Core/ActivityTracker.Core.csproj" />
+  <Project Path="ActivityTracker.App/ActivityTracker.App.csproj" />
+  <Project Path="ActivityTracker.Tests/ActivityTracker.Tests.csproj" />
+</Solution>
