@@ -4,3 +4,8 @@ __pycache__/streamlit.cpython-37.pyc
 .ipynb_checkpoints/watcher-checkpoint.py
 .ipynb_checkpoints/WindowTracker-checkpoint.ipynb
 windows.db
+bin/
+obj/
+*.user
+desktop/**/TestResults/
+desktop/dist/

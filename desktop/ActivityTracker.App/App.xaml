@@ -1,0 +1,14 @@
+﻿<Application x:Class="ActivityTracker.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Startup="OnAppStartup"
+             Exit="OnAppExit">
+    <Application.Resources>
+        <SolidColorBrush x:Key="PageBg" Color="#F7F4EF"/>
+        <SolidColorBrush x:Key="CardBg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Ink" Color="#1F2A37"/>
+        <SolidColorBrush x:Key="Muted" Color="#5B6775"/>
+        <SolidColorBrush x:Key="Accent" Color="#2F5D50"/>
+        <FontFamily x:Key="UiFont">Segoe UI</FontFamily>
+    </Application.Resources>
+</Application>
